@@ -1,0 +1,27 @@
+/db/
+/incremental_db/
+/output_files/
+/simulation/
+/quartus/eda/
+*.bak
+*.rpt
+*.qws
+*.srf
+*.done
+*.cdf
+*.ppf
+*.jdi
+*.hex
+*.sof
+*.pof
+# === ModelSim / QuestaSim ===
+/work/
+/transcript
+/vsim.wlf
+/modelsim.ini
+/questa.ini
+/*.wlf
+/*.mti
+/*.mpf
+/*.ucdb
+/coverage.ucdb
