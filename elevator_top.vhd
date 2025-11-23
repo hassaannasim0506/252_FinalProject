@@ -14,17 +14,35 @@ end entity;
 
 architecture structural of elevator_top is
 
-    -- Placeholder signals only
     signal tick_1hz : std_logic;
-    signal req_s    : std_logic_vector(3 downto 0);
-    signal floor_s  : std_logic_vector(1 downto 0);
+
+    signal req_s        : std_logic_vector(3 downto 0);
+    signal clear_req_s  : std_logic_vector(3 downto 0);
+
+    signal floor_s : std_logic_vector(1 downto 0);
 
 begin
 
-    -- Temporary stub outputs
+    CLKDIV: entity work.clk_div
+        port map (
+            clk       => CLOCK_50,
+            reset_n   => KEY(0),
+            tick_1hz  => tick_1hz
+        );
+
+    REQLATCH: entity work.request_latch
+        port map (
+            clk        => tick_1hz,
+            reset_n    => KEY(0),
+            soft_reset => '0',         -- TODO: connect later
+            estop      => '0',         -- TODO: connect later
+            floor_btn  => SW,
+            clear_req  => clear_req_s,
+            req_out    => req_s
+        );
+
+    -- Display not wired yet
     HEX0 <= (others => '1');
     LEDR <= (others => '0');
-
-    -- No component instantiations yet
 
 end architecture;
