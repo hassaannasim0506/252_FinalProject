@@ -159,4 +159,98 @@ begin
                         end if;
                     end if;
 
+            
+					 
+                when MOVE_UP =>
+                    direction_up   <= '1';
+                    last_dir_next  <= 1; -- To remeber being up 
+                    
+                    if timer_reg >= TRAVEL_TIME - 1 then
+                        floor_next <= floor_reg + 1;
+                        timer_next <= 0;
+                        state_next <= ARRIVE; 
+                    else
+                        timer_next <= timer_reg + 1;
+                    end if;
+
+                when MOVE_DOWN =>
+                    direction_down <= '1';
+                    last_dir_next  <= 2; -- To remember being down 
+                    
+                    if timer_reg >= TRAVEL_TIME - 1 then
+                        floor_next <= floor_reg - 1;
+                        timer_next <= 0;
+                        state_next <= ARRIVE;
+                    else
+                        timer_next <= timer_reg + 1;
+                    end if;
+
+                
+                -- Logic for arrving at floor
+                when ARRIVE =>
+                    if v_req_here = '1' then
+                        clear_req(floor_reg) <= '1'; -- floor reached so request cleared
+                        state_next           <= DOOR_OPEN_STATE;
+                    else
+                        state_next <= CHECK_REQ; 
+                    end if;
+
+             
+                -- Logic for Door opening and closing
+                when DOOR_OPEN_STATE =>
+                    door_open  <= '1';
+                    timer_next <= 0;
+                    state_next <= DOOR_WAIT;
+
+                when DOOR_WAIT =>
+                    door_open <= '1';
+                    if timer_reg >= DOOR_TIME - 1 then
+                        state_next <= DOOR_CLOSE_STATE;
+                        timer_next <= 0;
+                    else
+                        timer_next <= timer_reg + 1;
+                    end if;
+
+                when DOOR_CLOSE_STATE =>
+                    state_next <= CHECK_REQ; -- Now once door closed we see where to go next
+						  
+						  
+                -- Emergency Stop here
+                when ESTOP_STATE => 
+                    null;
+
+            end case;
+        end if;
+    end process;
+
     
+	 
+	 
+    process(clk, reset_n)
+    begin
+        if reset_n = '0' then  -- Aschyrnous, and active low 
+            state_reg    <= IDLE;
+            floor_reg    <= 0;    
+            timer_reg    <= 0;    -- Hard reset everything to zero, like how it is when we turn power on
+            last_dir_reg <= 0;
+        elsif rising_edge(clk) then
+            state_reg    <= state_next;
+            floor_reg    <= floor_next;
+            timer_reg    <= timer_next;
+            last_dir_reg <= last_dir_next;
+        end if;
+    end process;
+
+    
+	 -- For Outputting 
+    with floor_reg select
+        current_floor <=
+            "00" when 0,
+            "01" when 1,
+            "10" when 2,
+            "11" when others;
+
+end architecture;
+
+
+
